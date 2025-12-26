@@ -1,0 +1,71 @@
+{
+	"RecipeFormatVersion": "2020-01-25",
+	"ComponentName": "com.data.transform",
+	"ComponentVersion": "2.7.2",
+	"ComponentType": "aws.greengrass.generic",
+	"ComponentDescription": "A component that Subscribe and publish messages.",
+	"ComponentPublisher": "Mohammad Fatha",
+	"ComponentConfiguration": {
+		"DefaultConfiguration": {
+			"accessControl": {
+				"aws.greengrass.ipc.mqttproxy": {
+					"com.data.transformer:mqttproxy:1": {
+						"policyDescription": "Allows access to Subscribe and Publish to all topics.",
+						"operations": [
+							"aws.greengrass#PublishToIoTCore",
+							"aws.greengrass#SubscribeToIoTCore"
+						],
+						"resources": [
+							"*"
+						]
+					}
+				},
+				"aws.greengrass.ipc.pubsub": {
+					"com.example.MyLocalPubSubComponent:pubsub:1": {
+						"policyDescription": "Allows access to publish/subscribe to all topics.",
+						"operations": [
+							"aws.greengrass#PublishToTopic",
+							"aws.greengrass#SubscribeToTopic"
+						],
+						"resources": [
+							"*"
+						]
+					}
+				}
+			}
+		}
+	},
+	"Manifests": [
+		{
+			"Platform": {
+				"os": "linux"
+			},
+			"Lifecycle": {
+				"Install": "pip3 install paho-mqtt",
+				"Run": "python3 -u {artifacts:path}/transform_calculation_engine.py",
+                "Setenv": {
+                    "CONFIG_PATH" : "/greengrass/v2/work/com.data.transform/station_config.json",
+                    "DB_PATH" : "/greengrass/v2/work/com.data.transform/stations_data.db",
+                    "DB_BACKUP_DIR" : "/greengrass/v2/work/com.data.transform/db_backups",
+                    "AWS_ENDPOINT"    : "a3mw4u4go8765p-ats.iot.us-east-1.amazonaws.com",
+                    "SUB_TOPIC" : "oa/us/dna/dttp/dttp/+/+/+",
+					"AWS_SHADOW_NAME" : "config"
+                }
+			},
+             
+			"Artifacts": [
+				{
+					"Uri": "s3://dnadct-mct-dev-poc/components/com.data.transform/2.7.2/transform_calculation_engine.py",
+					"Digest": "vbPLknRernlAW8QRzf2YrtGa05r2/LyG2EwbN3/CLC0=",
+					"Algorithm": "SHA-256",
+					"Unarchive": "NONE",
+					"Permission": {
+						"Read": "OWNER",
+						"Execute": "NONE"
+					}
+				}
+			]
+		}
+	],
+	"Lifecycle": {}
+}
